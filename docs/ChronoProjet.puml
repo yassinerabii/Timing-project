@@ -1,0 +1,177 @@
+@startuml ChronoProjet
+title ChronoProjet — Diagramme de classes MVC
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+package "Assemblage" {
+  class Application <<struct>> {
+    +Application(storage : StorageManager&)
+  }
+}
+package "Vues" #E8F2FF {
+  class MainWindow {
+    +beforeClose : std::function<bool()>
+    +renderStatus()
+    +markSaved()
+    +saveError()
+    +success()
+    -closeEvent()
+  }
+  class HomeView {
+    +render()
+    +tick(ms)
+    +askRecovery(saved)
+  }
+  class ProjectsView {
+    +render()
+    +confirmRemoval()
+    +confirmReset()
+  }
+  class HistoryView {
+    +table : QTableView*
+    +setProjects()
+    +render()
+    +showTotals()
+    +chooseCsv()
+  }
+}
+package "Contrôleurs" #F1EBFF {
+  class TimerController {
+    -refresh : QTimer
+    -run()
+    -saveProgress()
+    -finish()
+    +recoverSession()
+  }
+  class ProjectController {
+    -sync(index)
+    +selected() : QString
+    +select(name)
+    +render()
+  }
+  class HistoryController {
+    -today : QDate
+    -dateCheck : QTimer
+    -applyFilter()
+    +reload()
+    +reset()
+  }
+}
+package "Modèles" #E3F7F0 {
+  class Stopwatch {
+    -clock : QElapsedTimer
+    -accumulated : qint64
+    -suspended : bool
+    +start()
+    +pause()
+    +resumeFrom(ms)
+    +elapsed() : qint64
+    +reset()
+    {static} +format(ms) : QString
+  }
+  class Session <<struct>> {
+    +start : QDateTime
+    +project : QString
+    +milliseconds : qint64
+  }
+  class ProjectTotals <<struct>> {
+    +byProject : QMap<QString, qint64>
+    +total : qint64
+  }
+  class Project <<namespace>> {
+    validName(name, existing) : bool
+  }
+  class HistoryModel {
+    +reload(sessions)
+    +data(index, role)
+    +session(row)
+    {static} +totalsFor(sessions) : ProjectTotals
+  }
+  class HistoryFilter {
+    -day : QDate
+    -project : QString
+    -filterAcceptsRow()
+    +select(date, name)
+    +selection() : QList<Session>
+  }
+}
+package "Services" #FFF1E0 {
+  class StorageManager {
+    -path : QString
+    -names : QStringList
+    -save()
+    +load()
+    +resetAll()
+    +addProject()
+    +removeProject()
+    +checkpoint()
+    +append()
+    +interrupted()
+  }
+  class AutoSaveService {
+    -interval : QTimer
+    +start()
+    +stop()
+    +save(session, paused)
+  }
+  class CsvExporter <<namespace>> {
+    exportCsv(path, sessions)
+    exportTotalsCsv(path, totals)
+  }
+  class "AtomicFile.h" as AtomicFile <<header>> {
+    writeFile(path, bytes)
+  }
+}
+Application *-- MainWindow
+Application *-- Stopwatch
+Application *-- TimerController
+Application *-- ProjectController
+Application *-- HistoryController
+Application ..> StorageManager : fourni par main()
+QMainWindow <|-- MainWindow
+QWidget <|-- HomeView
+QWidget <|-- ProjectsView
+QWidget <|-- HistoryView
+MainWindow *-- HomeView
+MainWindow *-- ProjectsView
+MainWindow *-- HistoryView
+QObject <|-- TimerController
+QObject <|-- ProjectController
+QObject <|-- HistoryController
+TimerController --> MainWindow
+ProjectController --> MainWindow
+HistoryController --> MainWindow
+TimerController ..> HomeView
+ProjectController ..> ProjectsView
+ProjectController ..> HomeView
+HistoryController --> HistoryView
+TimerController --> ProjectController
+TimerController --> HistoryController
+ProjectController --> HistoryController
+TimerController --> Stopwatch
+ProjectController --> Stopwatch : lecture
+TimerController *-- AutoSaveService
+TimerController *-- "1" Session : current
+TimerController --> StorageManager
+ProjectController --> StorageManager
+HistoryController --> StorageManager : lecture
+AutoSaveService --> StorageManager
+StorageManager *-- "0..*" Session : records
+StorageManager *-- "0..1" Session : pending
+StorageManager ..> Project
+StorageManager ..> AtomicFile
+HistoryController *-- HistoryModel
+HistoryController *-- HistoryFilter
+QAbstractTableModel <|-- HistoryModel
+QSortFilterProxyModel <|-- HistoryFilter
+HistoryFilter --> HistoryModel : source
+HistoryView ..> HistoryFilter : via QTableView
+HistoryModel *-- "0..*" Session : copie
+HistoryModel ..> ProjectTotals
+HistoryController ..> CsvExporter
+HistoryView ..> ProjectTotals
+CsvExporter ..> ProjectTotals
+CsvExporter ..> Session
+CsvExporter ..> AtomicFile
+@enduml
