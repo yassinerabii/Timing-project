@@ -61,7 +61,7 @@ Après une fermeture inattendue, le travail effectué depuis la dernière sauveg
 
 ### Architecture MVC
 
-Diagrammes en anglais · [Vue d’ensemble](docs/uml-1.png) · [Chronomètre et sauvegarde](docs/uml-2.png) · [Historique et CSV](docs/uml-3.png)
+[Vue d’ensemble](docs/uml-1.png) · [Chronomètre et sauvegarde](docs/uml-2.png) · [Historique et CSV](docs/uml-3.png)
 
 `main.cpp` charge le fichier JSON. `Application` assemble la fenêtre, le chronomètre et les trois contrôleurs autour du même `StorageManager`.
 
@@ -164,7 +164,7 @@ After an unexpected shutdown, you may lose time recorded since the last successf
 
 ### MVC architecture
 
-The diagrams are in English. [Overview](docs/uml-1.png) · [Timer and autosave](docs/uml-2.png) · [History and CSV](docs/uml-3.png)
+The diagrams are in French. [Overview](docs/uml-1.png) · [Timer and autosave](docs/uml-2.png) · [History and CSV](docs/uml-3.png)
 
 `main.cpp` loads the JSON file. `Application` connects the window, stopwatch and three controllers to a shared `StorageManager`.
 
