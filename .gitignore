@@ -66,3 +66,32 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# CLion
+.idea/
+cmake-build-*/
+
+# Compilation
+build/
+build-*/
+dist/
+out/
+
+# Executables
+*.exe
+*.dll
+*.o
+*.a
+*.so
+
+# Archives
+*.zip
+
+# Données personnelles
+data/
+data.json
+*.lock
+
+# Temporary files
+*.log
+*.tmp
