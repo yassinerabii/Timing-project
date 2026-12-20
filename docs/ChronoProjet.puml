@@ -1,15 +1,15 @@
 @startuml ChronoProjet
-title ChronoProjet — Diagramme de classes MVC
+title ChronoProjet — Time Tracker • MVC class diagram
 hide empty members
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam shadowing false
-package "Assemblage" {
+package "Application setup" {
   class Application <<struct>> {
     +Application(storage : StorageManager&)
   }
 }
-package "Vues" #E8F2FF {
+package "Views" #E8F2FF {
   class MainWindow {
     +beforeClose : std::function<bool()>
     +renderStatus()
@@ -36,7 +36,7 @@ package "Vues" #E8F2FF {
     +chooseCsv()
   }
 }
-package "Contrôleurs" #F1EBFF {
+package "Controllers" #F1EBFF {
   class TimerController {
     -refresh : QTimer
     -run()
@@ -58,7 +58,7 @@ package "Contrôleurs" #F1EBFF {
     +reset()
   }
 }
-package "Modèles" #E3F7F0 {
+package "Models" #E3F7F0 {
   class Stopwatch {
     -clock : QElapsedTimer
     -accumulated : qint64
@@ -128,7 +128,7 @@ Application *-- Stopwatch
 Application *-- TimerController
 Application *-- ProjectController
 Application *-- HistoryController
-Application ..> StorageManager : fourni par main()
+Application ..> StorageManager : provided by main()
 QMainWindow <|-- MainWindow
 QWidget <|-- HomeView
 QWidget <|-- ProjectsView
@@ -150,12 +150,12 @@ TimerController --> ProjectController
 TimerController --> HistoryController
 ProjectController --> HistoryController
 TimerController --> Stopwatch
-ProjectController --> Stopwatch : lecture
+ProjectController --> Stopwatch : reads
 TimerController *-- AutoSaveService
 TimerController *-- "1" Session : current
 TimerController --> StorageManager
 ProjectController --> StorageManager
-HistoryController --> StorageManager : lecture
+HistoryController --> StorageManager : reads
 AutoSaveService --> StorageManager
 StorageManager *-- "0..*" Session : records
 StorageManager *-- "0..1" Session : pending
@@ -167,7 +167,7 @@ QAbstractTableModel <|-- HistoryModel
 QSortFilterProxyModel <|-- HistoryFilter
 HistoryFilter --> HistoryModel : source
 HistoryView ..> HistoryFilter : via QTableView
-HistoryModel *-- "0..*" Session : copie
+HistoryModel *-- "0..*" Session : copy
 HistoryModel ..> ProjectTotals
 HistoryController ..> CsvExporter
 HistoryView ..> ProjectTotals
